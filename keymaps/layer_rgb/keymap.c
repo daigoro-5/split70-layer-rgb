@@ -85,7 +85,10 @@ static const layer_color_t layer_colors[] = {
 // 明るさを最低にしていても色が見えるようにする下限 (0 で無効)
 #define LAYER_RGB_MIN_VAL 40
 
-bool rgb_matrix_indicators_advanced_user(uint8_t led_min, uint8_t led_max) {
+// 注意: このキーボードの rgb_matrix_indicators_advanced_kb() は RGBLIGHT_ENABLE が
+// 無効だと *_advanced_user を呼ばないため、必ず呼ばれる rgb_matrix_indicators_user を使う。
+// (QMK本体が描画完了時に呼び、その後でキーボード側の Caps/バッテリー表示が重なる)
+bool rgb_matrix_indicators_user(void) {
     // 一時的に押しているレイヤー (MO) と、Win/Mac の既定レイヤーの両方を見る
     uint8_t layer = get_highest_layer(layer_state | default_layer_state);
 
@@ -99,9 +102,7 @@ bool rgb_matrix_indicators_advanced_user(uint8_t led_min, uint8_t led_max) {
     }
 
     RGB rgb = hsv_to_rgb((HSV){.h = layer_colors[layer].hue, .s = layer_colors[layer].sat, .v = val});
-    for (uint8_t i = led_min; i < led_max; i++) {
-        rgb_matrix_set_color(i, rgb.r, rgb.g, rgb.b);
-    }
+    rgb_matrix_set_color_all(rgb.r, rgb.g, rgb.b);
 
     // true を返すと、この後に Caps Lock / バッテリー / 接続状態の表示が上書きされる
     return true;
