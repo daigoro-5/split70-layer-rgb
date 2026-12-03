@@ -77,9 +77,9 @@ typedef struct {
 
 static const layer_color_t layer_colors[] = {
     [_BL]  = {false,   0,   0}, // Windows 通常: いつものエフェクト
-    [_FL]  = {true,  128, 255}, // Windows Fn  : シアン
-    [_MBL] = {false,   0,   0}, // Mac 通常    : いつものエフェクト
-    [_MFL] = {true,   21, 255}, // Mac Fn      : オレンジ
+    [_FL]  = {true,    0, 255}, // レイヤー1 (Windows Fn): 赤
+    [_MBL] = {true,   85, 255}, // レイヤー2 (Mac 通常)  : 緑
+    [_MFL] = {true,  170, 255}, // レイヤー3 (Mac Fn)    : 青
 };
 
 // 明るさを最低にしていても色が見えるようにする下限 (0 で無効)
