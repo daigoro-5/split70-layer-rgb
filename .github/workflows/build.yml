@@ -1,0 +1,39 @@
+name: Build Split70 firmware
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    container: ghcr.io/qmk/qmk_cli:latest
+    steps:
+      - name: Checkout this repo (keymap)
+        uses: actions/checkout@v4
+        with:
+          path: userkeymap
+
+      - name: Clone EpomakerQMK (Split70 対応フォーク)
+        run: |
+          git clone --depth 1 https://github.com/SRGBmods/EpomakerQMK.git qmk
+          cd qmk
+          git submodule update --init --depth 1 lib/chibios lib/chibios-contrib lib/printf
+
+      - name: Copy keymap
+        run: |
+          rm -rf qmk/keyboards/epomaker/split70/keymaps/layer_rgb
+          cp -r userkeymap/keymaps/layer_rgb qmk/keyboards/epomaker/split70/keymaps/layer_rgb
+
+      - name: Build
+        working-directory: qmk
+        run: |
+          qmk config user.qmk_home="$PWD"
+          make epomaker/split70:layer_rgb
+          ls -la *.bin
+
+      - name: Upload firmware
+        uses: actions/upload-artifact@v4
+        with:
+          name: split70-layer-rgb-firmware
+          path: qmk/*.bin
