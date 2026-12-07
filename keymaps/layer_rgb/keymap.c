@@ -107,3 +107,34 @@ bool rgb_matrix_indicators_user(void) {
     // true を返すと、この後に Caps Lock / バッテリー / 接続状態の表示が上書きされる
     return true;
 }
+
+/* ------------------------------------------------------------------------
+ * USB ケーブルが挿さっていたら、自動で有線 (USB) モードに戻す
+ *
+ * BT / 2.4GHz の切り替えキーを押してしまうと、ケーブルを挿していても
+ * USB 通信が止まって文字が打てなくなる。Fn キーがないと戻せないので、
+ * ケーブルを検出したら必ず有線モードにする。
+ * (ケーブルで充電しながら無線で使うことはできなくなる)
+ * ---------------------------------------------------------------------- */
+#ifdef WIRELESS_ENABLE
+#    include "wireless.h"
+
+void housekeeping_task_user(void) {
+    static uint32_t last_check = 0;
+
+    // 起動直後は無線モジュールの初期化を待つ / 判定は 0.5 秒ごと
+    if (timer_read32() < 2000 || timer_elapsed32(last_check) < 500) {
+        return;
+    }
+    last_check = timer_read32();
+
+    if (!is_keyboard_master()) {
+        return;
+    }
+
+    if (gpio_read_pin(HS_BAT_CABLE_PIN) && wireless_get_current_devs() != DEVS_USB) {
+        // wireless_devs_change_kb() が confinfo.devs を更新して保存する
+        wireless_devs_change(wireless_get_current_devs(), DEVS_USB, false);
+    }
+}
+#endif
